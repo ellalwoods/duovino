@@ -31,7 +31,7 @@
     questions: [
       { type: 'odd', q: 'Which of these is a different grape from the others?', options: ['Pinot Grigio', 'Pinot Gris', 'Grauburgunder', 'Pinot Noir'], answer: 3,
         explain: 'Pinot Grigio, Pinot Gris and Grauburgunder are one grape in three languages. Pinot Noir is its black-skinned parent.' },
-      { type: 'sort', wines: ['italianpg', 'alsacepg'], q: 'Italian Pinot Grigio or Alsace Pinot Gris?', buckets: ['Italian Grigio', 'Alsace Gris'],
+      { type: 'sort', wines: ['pinotgris', 'italianpg', 'alsacepg'], q: 'Italian Pinot Grigio or Alsace Pinot Gris?', buckets: ['Italian Grigio', 'Alsace Gris'],
         items: [{ t: 'Light and crisp', b: 0 }, { t: 'Ripe peach and honey', b: 1 }, { t: 'Green apple', b: 0 }, { t: 'Rich and spicy', b: 1 }, { t: 'Picked early', b: 0 }, { t: 'Sometimes off-dry', b: 1 }],
         explain: 'Same grape, different aims: Italy goes for freshness, Alsace for richness.' },
       { type: 'slider', wines: ['italianpg'], q: 'Place a typical Italian Pinot Grigio on the body scale.', low: 'Light', high: 'Full', answer: 0.15, tol: 0.18,
