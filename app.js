@@ -66,6 +66,7 @@
       const res = await rpc('duovino_load', { p_id: await codeId(myCode()) });
       if (res && res.state && (res.state._updated || 0) > (S._updated || 0)) {
         S = { ...defaults(), ...res.state, settings: { ...defaults().settings, ...res.state.settings } };
+        tidyCellar();
         try { localStorage.setItem(STORE, JSON.stringify(S)); } catch { /* ignore */ }
         if (!P) route();
       }
@@ -114,6 +115,29 @@
     });
   })));
   const UNIT = Object.fromEntries(UNITS.map(r => [r.u.id, r]));
+  /* A bottle goes in the cellar only from its own lesson: a grape from its grape lesson, a wine or style from its
+     region's lesson. Roots, "read a label" and comparison questions elsewhere never lay one down. */
+  const NOT_HOME = { cremantdeloire: ['b-fr-ch-10'], fiano: ['b-g-greco'] };
+  const HOME = {};
+  (() => {
+    const named = {};
+    UNITS.filter(r => r.part === 2 || r.part === 3).forEach(r => (r.u.questions || []).forEach(q => (q.wines || []).forEach(id => {
+      if (D.wines[id] && !(NOT_HOME[id] || []).includes(r.u.id)) (named[id] = named[id] || new Set()).add(r);
+    })));
+    const countries = [...new Set(UNITS.filter(r => r.country).map(r => r.country.name))];
+    Object.entries(named).forEach(([id, rs]) => {
+      const w = D.wines[id], o = String(w.origin), saysCountry = countries.some(c => o.includes(c));
+      const inCountry = r => !!r.country && (!saysCountry || o.includes(r.country.name));
+      const grape = [...rs].filter(r => r.part === 2), place = [...rs].filter(r => r.part === 3 && inCountry(r));
+      HOME[id] = new Set((w.kind === 'Grape' ? (grape.length ? grape : place) : (place.length ? place : grape)).map(r => r.u.id));
+    });
+  })();
+  const homeFor = id => HOME[id] || new Set();
+  // Tidy older cellars: keep a bottle only once one of its own lessons is done.
+  function tidyCellar() {
+    Object.keys(S.cellar || {}).forEach(id => { if (![...homeFor(id)].some(u => S.units[u])) delete S.cellar[id]; });
+  }
+  if (!/[?&]demo\b/.test(location.search)) tidyCellar();
   const learnHome = r => r.track === 'A' ? '#roots' : r.champagne ? '#champagne' : '#list';
   // Draft units (rules not yet checked against official regulations) are only playable with ?drafts
   const DRAFTS = /[?&]drafts\b/.test(location.search); // drafts only show with ?drafts in the address
@@ -1517,7 +1541,10 @@
     S.units[P.id] = { best: Math.max(rec ? rec.best : 0, pct), plays: (rec ? rec.plays : 0) + 1 };
     const laid = [], seen = new Set();
     P.results.forEach(({ wines, ok }) => wines.forEach(id => {
-      if (!D.wines[id] || seen.has(id)) return; seen.add(id);
+      if (!D.wines[id] || seen.has(id)) return;
+      const e0 = S.cellar[id];
+      if (!e0 && !homeFor(id).has(P.id)) return; // not this bottle's own lesson
+      seen.add(id);
       const e = S.cellar[id];
       if (!e) { S.cellar[id] = { stage: 0, born: now, due: ok ? now + INTERVALS[0] * DAY : now, reviews: 0 }; laid.push(id); }
       else if (!ok) e.due = Math.min(e.due, now);

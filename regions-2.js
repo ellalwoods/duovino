@@ -236,7 +236,7 @@
         { k: 'Colheita', v: 'A single-year tawny: at least 7 years in wood.' },
       ] },
     ], [
-      { type: 'sort', wines: ['vintageport', 'tawny'], q: 'Ruby family or tawny family?', buckets: ['Ruby', 'Tawny'],
+      { type: 'sort', wines: ['port', 'vintageport', 'tawny'], q: 'Ruby family or tawny family?', buckets: ['Ruby', 'Tawny'],
         items: [{ t: 'Vintage', b: 0 }, { t: 'Colheita', b: 1 }, { t: 'LBV', b: 0 }, { t: '20-year-old', b: 1 }],
         explain: 'Bottle or big vat vs small wood.' },
       { type: 'choice', q: 'A Colheita Port is…', options: ['A single-year tawny, at least 7 years in wood', 'A young ruby', 'A white Port', 'Sparkling'], answer: 0,
